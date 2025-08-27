@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instabee Finland: Operations Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Instabee Brand Palette (Teal, Coral, Warm Neutrals) -->
+    <!-- Application Structure Plan: A single-page, thematic scrolling dashboard. This structure allows users to naturally flow from a high-level overview to specific details, making the information more digestible than a slide-based format. A sticky navigation bar provides direct access to key sections (Overview, Services, Process, Model, Market), supporting both linear and non-linear exploration. The user flow is designed to tell a story: starting with the mission, showing the scale of operations, detailing the services, explaining the process behind them, clarifying the business model, and finally, contextualizing it within the Finnish market. This architecture was chosen to create an intuitive and engaging narrative experience that enhances user understanding. -->
+    <!-- Visualization & Content Choices: 
+        - Key Metrics (Terminals, Lockers): Goal=Inform. Method=Dynamic Stat Cards (HTML/CSS). Interaction=Numbers animate on scroll. Justification=Quickly conveys scale and impact.
+        - Services (Home vs. Box): Goal=Compare. Method=Interactive Toggle Tabs (JS). Interaction=Click to switch content view. Justification=Provides a clear, direct comparison of the two core offerings.
+        - Parcel Journey: Goal=Organize/Explain Process. Method=Vertical Timeline (HTML/CSS). Interaction=Elements animate into view on scroll. Justification=Visually represents the step-by-step logistics flow in an easy-to-follow manner.
+        - Operating Model (Hub vs. Spoke): Goal=Compare. Method=Side-by-side cards and a Bar Chart (Chart.js). Interaction=Chart tooltips on hover. Justification=Combines qualitative comparison (pros/cons) with a simple quantitative visualization of the network structure.
+        - Market Challenges: Goal=Inform/Persuade. Method=Accordion Cards (JS). Interaction=Click to expand/collapse. Justification=Presents problems and solutions in a compact, interactive format that encourages user engagement.
+        Library/Method: Chart.js for the bar chart. All other visuals and interactions are built with HTML, Tailwind CSS, and vanilla JavaScript. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .instabee-coral { color: #FF675B; }
+        .bg-instabee-coral { background-color: #FF675B; }
+        .border-instabee-coral { border-color: #FF675B; }
+        .instabee-teal { color: #00CBAA; }
+        .bg-instabee-teal { background-color: #00CBAA; }
+        .border-instabee-teal { border-color: #00CBAA; }
+        .bg-warm-neutral { background-color: #fdfaf7; }
+        .shadow-brand { box-shadow: 0 10px 15px -3px rgba(0, 191, 170, 0.1), 0 4px 6px -2px rgba(0, 191, 170, 0.05); }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #00CBAA;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                 <div class="w-8 h-8 bg-instabee-coral rounded-full flex items-center justify-center relative overflow-hidden">
+                    <div class="w-4 h-8 bg-instabee-coral absolute -left-1 top-0"></div>
+                    <div class="w-4 h-1.5 bg-white transform -rotate-45 translate-x-1 translate-y-px"></div>
+                    <div class="w-4 h-1.5 bg-white transform -rotate-45 -translate-x-1 -translate-y-px"></div>
+                 </div>
+                <span class="font-bold text-2xl text-gray-800">instabee</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#overview" class="nav-link text-gray-600 font-medium">Overview</a>
+                <a href="#services" class="nav-link text-gray-600 font-medium">Services</a>
+                <a href="#process" class="nav-link text-gray-600 font-medium">Process</a>
+                <a href="#lead-times" class="nav-link text-gray-600 font-medium">Lead Times</a>
+                <a href="#model" class="nav-link text-gray-600 font-medium">Model</a>
+                <a href="#market" class="nav-link text-gray-600 font-medium">Market</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="bg-warm-neutral pt-20 pb-24">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">
+                    Efficiency & Innovation in Finnish Logistics
+                </h1>
+                <p class="mt-6 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                    We are revolutionizing e-commerce logistics by putting the customer first. See how we combine technology, sustainability, and flexibility to deliver Finland's best experience.
+                </p>
+            </div>
+        </section>
+
+        <section id="overview" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800">Operations in Finland at a Glance</h2>
+                    <p class="mt-2 text-gray-600">Our strength is built on a wide and efficient network across the country.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="bg-white p-8 rounded-xl shadow-lg fade-in">
+                        <div class="text-5xl font-bold instabee-teal" data-target="11">0</div>
+                        <p class="mt-2 text-lg text-gray-600 font-medium">Regional Terminals</p>
+                        <p class="text-gray-500 mt-1">Ensuring fast deliveries in key urban areas.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg fade-in">
+                        <div class="text-5xl font-bold instabee-teal">~700</div>
+                        <p class="mt-2 text-lg text-gray-600 font-medium">Budbee Box Lockers</p>
+                        <p class="text-gray-500 mt-1">Making parcel pickup effortless and accessible.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg fade-in">
+                        <div class="text-5xl font-bold instabee-teal" data-target="99">0%<span class="text-3xl">+</span></div>
+                        <p class="mt-2 text-lg text-gray-600 font-medium">Fill Rate Possibility</p>
+                        <p class="text-gray-500 mt-1">Optimized locker capacity for reliability.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="py-20 bg-warm-neutral">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800">Our Services</h2>
+                    <p class="mt-2 text-gray-600">Two complementary delivery methods to cover all consumer needs.</p>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex justify-center mb-8 bg-white p-2 rounded-full shadow-md w-fit mx-auto">
+                        <button id="btn-home" class="px-8 py-3 text-lg font-semibold rounded-full bg-instabee-teal text-white">🏡 Budbee Home</button>
+                        <button id="btn-box" class="px-8 py-3 text-lg font-semibold rounded-full text-gray-600">📦 Budbee Box</button>
+                    </div>
+                    <div id="service-content" class="bg-white rounded-xl shadow-lg p-8 md:p-12 transition-all duration-300">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="process" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-gray-800">The Parcel's Journey</h2>
+                    <p class="mt-2 text-gray-600">Every parcel follows a precise and efficient process for a high-quality, fast delivery.</p>
+                </div>
+                <div class="relative max-w-2xl mx-auto">
+                    <div class="absolute left-1/2 -translate-x-1/2 h-full w-0.5 bg-gray-200"></div>
+                    <div class="space-y-16">
+                        <div class="flex md:items-center flex-col md:flex-row fade-in">
+                            <div class="md:w-1/2 md:pr-8 flex justify-end">
+                                <div class="bg-white p-6 rounded-xl shadow-lg w-full md:max-w-sm">
+                                    <h3 class="text-xl font-bold instabee-coral">1. Pickup & Linehaul 🚚</h3>
+                                    <p class="mt-2 text-gray-600">We pick up parcels from merchants and transport them efficiently between countries and cities—a critical step for on-time delivery.</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 bg-instabee-coral rounded-full border-4 border-white shadow-md absolute left-1/2 -translate-x-1/2"></div>
+                            <div class="md:w-1/2 md:pl-8"></div>
+                        </div>
+                        <div class="flex md:items-center flex-col md:flex-row-reverse fade-in">
+                            <div class="md:w-1/2 md:pl-8 flex justify-start">
+                                <div class="bg-white p-6 rounded-xl shadow-lg w-full md:max-w-sm">
+                                    <h3 class="text-xl font-bold instabee-coral">2. Terminal Operations 🏭</h3>
+                                    <p class="mt-2 text-gray-600">At our main hub in Vantaa and regional terminals, parcels are sorted for the correct routes using smart technology.</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 bg-instabee-coral rounded-full border-4 border-white shadow-md absolute left-1/2 -translate-x-1/2"></div>
+                            <div class="md:w-1/2 md:pr-8"></div>
+                        </div>
+                         <div class="flex md:items-center flex-col md:flex-row fade-in">
+                            <div class="md:w-1/2 md:pr-8 flex justify-end">
+                                <div class="bg-white p-6 rounded-xl shadow-lg w-full md:max-w-sm">
+                                    <h3 class="text-xl font-bold instabee-coral">3. Smart Routing 🗺️</h3>
+                                    <p class="mt-2 text-gray-600">Our technology calculates the most cost- and time-efficient routes, minimizing driving distance and emissions.</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 bg-instabee-coral rounded-full border-4 border-white shadow-md absolute left-1/2 -translate-x-1/2"></div>
+                            <div class="md:w-1/2 md:pl-8"></div>
+                        </div>
+                        <div class="flex md:items-center flex-col md:flex-row-reverse fade-in">
+                            <div class="md:w-1/2 md:pl-8 flex justify-start">
+                                <div class="bg-white p-6 rounded-xl shadow-lg w-full md:max-w-sm">
+                                    <h3 class="text-xl font-bold instabee-coral">4. The Last Mile 🏠</h3>
+                                    <p class="mt-2 text-gray-600">Our courier partners handle the final delivery, either directly to the customer's home or to a Budbee Box locker.</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 bg-instabee-coral rounded-full border-4 border-white shadow-md absolute left-1/2 -translate-x-1/2"></div>
+                            <div class="md:w-1/2 md:pr-8"></div>
+                        </div>
+                        <div class="flex md:items-center flex-col md:flex-row fade-in">
+                            <div class="md:w-1/2 md:pr-8 flex justify-end">
+                                <div class="bg-white p-6 rounded-xl shadow-lg w-full md:max-w-sm">
+                                    <h3 class="text-xl font-bold instabee-coral">5. Full Support 🎧</h3>
+                                    <p class="mt-2 text-gray-600">Our dedicated team supports customers, merchants, and drivers in all situations, ensuring a smooth experience.</p>
+                                </div>
+                            </div>
+                            <div class="w-8 h-8 bg-instabee-coral rounded-full border-4 border-white shadow-md absolute left-1/2 -translate-x-1/2"></div>
+                            <div class="md:w-1/2 md:pl-8"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="lead-times" class="py-20 bg-warm-neutral">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800">Delivery Lead Times</h2>
+                    <p class="mt-2 text-gray-600">Our estimated delivery times once a parcel arrives in Finland.</p>
+                </div>
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex justify-center mb-8 bg-white p-2 rounded-full shadow-md w-fit mx-auto">
+                        <button id="btn-domestic" class="px-8 py-3 text-lg font-semibold rounded-full bg-instabee-teal text-white">🇫🇮 Domestic</button>
+                        <button id="btn-international" class="px-8 py-3 text-lg font-semibold rounded-full text-gray-600">🌍 International</button>
+                    </div>
+                    <div id="lead-time-content" class="bg-white rounded-xl shadow-lg p-8 md:p-12 transition-all duration-300">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="model" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800">Our Operating Model</h2>
+                    <p class="mt-2 text-gray-600">A flexible model enables efficient growth across different market areas.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="fade-in">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-white p-6 rounded-xl shadow-lg">
+                                <h3 class="text-2xl font-bold text-gray-800">Hub</h3>
+                                <p class="text-gray-500 mb-4">Own Terminal</p>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Full control over processes</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Fast problem-solving</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Scalable with high volumes</li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">❌</span>More expensive at low volumes</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-lg">
+                                <h3 class="text-2xl font-bold text-gray-800">Spoke</h3>
+                                <p class="text-gray-500 mb-4">Partner Terminal</p>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Cost-effective at low volumes</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Less administrative work</li>
+                                    <li class="flex items-start"><span class="text-green-500 mr-2">✅</span>Quick to expand to new cities</li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">❌</span>Less direct control</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-lg fade-in">
+                        <h3 class="text-center text-xl font-semibold text-gray-700 mb-4">Terminal Distribution in Finland</h3>
+                        <div class="chart-container">
+                            <canvas id="modelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="market" class="py-20 bg-warm-neutral">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-800">Our Strengths in the Finnish Market</h2>
+                    <p class="mt-2 text-gray-600">How our technology-driven, customer-centric model provides a competitive advantage.</p>
+                </div>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <div class="accordion-item bg-white rounded-lg shadow-md fade-in">
+                        <button class="accordion-header w-full flex justify-between items-center p-5 text-left">
+                            <span class="text-lg font-semibold text-gray-700">Challenge: Sparse Population & Long Distances</span>
+                            <span class="accordion-icon text-2xl instabee-teal transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="p-5 pt-0 text-gray-600">Our Solution: Smart route optimization and a strategically placed locker network make our operations efficient even in challenging geography, minimizing costs and environmental impact.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-white rounded-lg shadow-md fade-in">
+                        <button class="accordion-header w-full flex justify-between items-center p-5 text-left">
+                            <span class="text-lg font-semibold text-gray-700">Challenge: Rigidity of Traditional Players</span>
+                            <span class="accordion-icon text-2xl instabee-teal transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="p-5 pt-0 text-gray-600">Our Solution: We place the customer experience at the center of everything. We don't compromise on quality or flexibility—we decide together with the customer how and when we deliver.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-white rounded-lg shadow-md fade-in">
+                        <button class="accordion-header w-full flex justify-between items-center p-5 text-left">
+                            <span class="text-lg font-semibold text-gray-700">Goal: Balance Low Costs & High Quality</span>
+                            <span class="accordion-icon text-2xl instabee-teal transform transition-transform">+</span>
+                        </button>
+                        <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+                            <p class="p-5 pt-0 text-gray-600">Our Solution: We constantly strive to make our operations more efficient through technology. This allows us to keep prices competitive while investing in customer satisfaction and superior service quality.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex items-center justify-center space-x-3">
+                 <div class="w-8 h-8 bg-instabee-coral rounded-full flex items-center justify-center relative overflow-hidden">
+                    <div class="w-4 h-8 bg-instabee-coral absolute -left-1 top-0"></div>
+                    <div class="w-4 h-1.5 bg-white transform -rotate-45 translate-x-1 translate-y-px"></div>
+                    <div class="w-4 h-1.5 bg-white transform -rotate-45 -translate-x-1 -translate-y-px"></div>
+                 </div>
+                <span class="font-bold text-2xl text-white">instabee</span>
+            </div>
+            <p class="mt-4 text-gray-400">Making e-commerce better for everyone.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const serviceContentData = {
+                home: {
+                    title: '🏡 Premium Home Delivery',
+                    description: 'The service is designed to fit a busy lifestyle, offering maximum flexibility and a premium customer experience.',
+                    features: [
+                        'Customer chooses their own delivery time.',
+                        'Real-time tracking on a map.',
+                        'Delivery straight to the door, or even inside.',
+                        'All transport emissions are compensated.'
+                    ]
+                },
+                box: {
+                    title: '📦 Fast & Effortless Locker Delivery',
+                    description: 'Our cost-effective and fast way to deliver large quantities of parcels, powered by a constantly growing network.',
+                    features: [
+                        'Extensive network of around 700 lockers.',
+                        'Handles the majority of our volume in Finland.',
+                        'Smart capacity management prevents congestion.',
+                        'Parcels arrive as promised, every time.'
+                    ]
+                }
+            };
+            
+            const leadTimeData = {
+                domestic: {
+                    title: '🇫🇮 Domestic Lead Times',
+                    description: 'Delivery times within Finland to our spoke cities.',
+                    items: [
+                        { name: 'Helsinki', time: '0-1 days' },
+                        { name: 'Lahti', time: '1 day' },
+                        { name: 'Tampere', time: '1 day' },
+                        { name: 'Turku', time: '1 day' },
+                        { name: 'Jyväskylä', time: '1 day' },
+                        { name: 'Kuopio', time: '1 day' },
+                        { name: 'Oulu', time: '1 day' },
+                        { name: 'Joensuu', time: '1 day' },
+                        { name: 'Vaasa', time: '1 day' },
+                        { name: 'Pori', time: '1 day' },
+                        { name: 'Lappeenranta', time: '1 day' }
+                    ]
+                },
+                international: {
+                    title: '🌍 International Lead Times',
+                    description: 'Delivery times from various countries to our Finnish hub.',
+                    items: [
+                        { name: 'Sweden 🇸🇪 to Finland 🇫🇮', time: '2-3 days' },
+                        { name: 'Norway 🇳🇴 to Finland 🇫🇮', time: '3-4 days' },
+                        { name: 'Denmark 🇩🇰 to Finland 🇫🇮', time: '4-6 days' },
+                        { name: 'Netherlands 🇳🇱 to Finland 🇫🇮', time: '5-6 days' },
+                        { name: 'Belgium 🇧🇪 to Finland 🇫🇮', time: '6-7 days' }
+                    ]
+                }
+            };
+
+            const serviceContentContainer = document.getElementById('service-content');
+            const btnHome = document.getElementById('btn-home');
+            const btnBox = document.getElementById('btn-box');
+            
+            const leadTimeContentContainer = document.getElementById('lead-time-content');
+            const btnDomestic = document.getElementById('btn-domestic');
+            const btnInternational = document.getElementById('btn-international');
+
+            function updateServiceContent(service) {
+                const data = serviceContentData[service];
+                let featuresHtml = data.features.map(feature => `<li class="flex items-start"><span class="text-green-500 mr-3 mt-1">✓</span>${feature}</li>`).join('');
+                
+                serviceContentContainer.innerHTML = `
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 text-center">${data.title}</h3>
+                    <p class="mt-4 text-gray-600 text-center max-w-2xl mx-auto">${data.description}</p>
+                    <ul class="mt-8 space-y-3 text-gray-700 max-w-md mx-auto">${featuresHtml}</ul>
+                `;
+            }
+
+            function updateLeadTimeContent(type) {
+                const data = leadTimeData[type];
+                let itemsHtml = data.items.map(item => `
+                    <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                        <span class="text-gray-700">${item.name}</span>
+                        <span class="font-semibold text-instabee-teal">${item.time}</span>
+                    </div>
+                `).join('');
+                
+                leadTimeContentContainer.innerHTML = `
+                    <h3 class="text-2xl md:text-3xl font-bold text-gray-800 text-center">${data.title}</h3>
+                    <p class="mt-4 text-gray-600 text-center max-w-2xl mx-auto">${data.description}</p>
+                    <div class="mt-8 max-w-md mx-auto">${itemsHtml}</div>
+                `;
+            }
+
+            btnHome.addEventListener('click', () => {
+                updateServiceContent('home');
+                btnHome.classList.add('bg-instabee-teal', 'text-white');
+                btnHome.classList.remove('text-gray-600');
+                btnBox.classList.remove('bg-instabee-teal', 'text-white');
+                btnBox.classList.add('text-gray-600');
+            });
+
+            btnBox.addEventListener('click', () => {
+                updateServiceContent('box');
+                btnBox.classList.add('bg-instabee-teal', 'text-white');
+                btnBox.classList.remove('text-gray-600');
+                btnHome.classList.remove('bg-instabee-teal', 'text-white');
+                btnHome.classList.add('text-gray-600');
+            });
+            
+            btnDomestic.addEventListener('click', () => {
+                updateLeadTimeContent('domestic');
+                btnDomestic.classList.add('bg-instabee-teal', 'text-white');
+                btnDomestic.classList.remove('text-gray-600');
+                btnInternational.classList.remove('bg-instabee-teal', 'text-white');
+                btnInternational.classList.add('text-gray-600');
+            });
+
+            btnInternational.addEventListener('click', () => {
+                updateLeadTimeContent('international');
+                btnInternational.classList.add('bg-instabee-teal', 'text-white');
+                btnInternational.classList.remove('text-gray-600');
+                btnDomestic.classList.remove('bg-instabee-teal', 'text-white');
+                btnDomestic.classList.add('text-gray-600');
+            });
+
+            updateServiceContent('home');
+            updateLeadTimeContent('domestic');
+
+            const ctx = document.getElementById('modelChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Hub (Own)', 'Spoke (Partner)'],
+                    datasets: [{
+                        label: '# of Terminals',
+                        data: [1, 10],
+                        backgroundColor: [
+                            'rgba(255, 103, 91, 0.7)',
+                            'rgba(0, 203, 170, 0.7)'
+                        ],
+                        borderColor: [
+                            '#FF675B',
+                            '#00CBAA'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: {
+                                precision: 0
+                            }
+                        },
+                        y: {
+                           grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: '#333',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 12 },
+                            padding: 10,
+                            cornerRadius: 4,
+                            displayColors: false
+                        }
+                    }
+                }
+            });
+
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                const icon = item.querySelector('.accordion-icon');
+
+                header.addEventListener('click', () => {
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+                    
+                    accordionItems.forEach(i => {
+                        i.querySelector('.accordion-content').style.maxHeight = '0px';
+                        i.querySelector('.accordion-icon').textContent = '+';
+                        i.querySelector('.accordion-icon').classList.remove('rotate-45');
+                    });
+
+                    if (!isOpen) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.textContent = '+';
+                        icon.classList.add('rotate-45');
+                    }
+                });
+            });
+
+            const fadeInElements = document.querySelectorAll('.fade-in');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            fadeInElements.forEach(el => {
+                observer.observe(el);
+            });
+            
+            const counters = document.querySelectorAll('[data-target]');
+            const speed = 200;
+
+            const animateCounter = (counter) => {
+                const target = +counter.getAttribute('data-target');
+                const updateCount = () => {
+                    const count = parseInt(counter.innerText.replace('%+', ''));
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc) + (counter.innerHTML.includes('%+') ? '%+' : '');
+                        setTimeout(updateCount, 1);
+                    } else {
+                        counter.innerText = target + (counter.innerHTML.includes('%+') ? '%+' : '');
+                    }
+                };
+                updateCount();
+            };
+
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        counterObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.8 });
+
+            counters.forEach(counter => {
+                counterObserver.observe(counter);
+            });
+        });
+    </script>
+</body>
+</html>
